@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="E-WIN MEDIA Post Creator - Create professional social media posts">
+    <title>E-WIN MEDIA Post Creator</title>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Cairo Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            background-color: #0f172a;
+            color: white;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #1e293b;
+            color: #38bdf8;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 1.8em;
+            font-weight: 700;
+            border-bottom: 3px solid #38bdf8;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .post {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            padding: 1.5rem;
+            background-color: #1e293b;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .post:hover {
+            transform: translateY(-5px);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #38bdf8;
+            transition: border-color 0.3s ease;
+        }
+
+        .name {
+            font-weight: 700;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .verified-badge {
+            color: #38bdf8;
+            font-size: 0.9em;
+            display: none;
+        }
+
+        .verified-badge.active {
+            display: inline-block;
+        }
+
+        .username {
+            font-size: 0.9em;
+            color: #94a3b8;
+        }
+
+        .post-text {
+            white-space: pre-wrap;
+            margin: 1rem 0;
+            font-size: 1.2em;
+            line-height: 1.8;
+        }
+
+        .post-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            max-width: 600px;
+            padding: 1rem;
+            background-color: #1e293b;
+            border-radius: 12px;
+        }
+
+        .controls input,
+        .controls select,
+        .controls textarea,
+        .controls button {
+            background-color: #2d3748;
+            border: 1px solid #38bdf8;
+            color: white;
+            border-radius: 8px;
+            padding: 0.8rem;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .controls textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .controls button {
+            cursor: pointer;
+        }
+
+        .controls button:hover {
+            background-color: #0ea5e9;
+            transform: scale(1.05);
+        }
+
+        .icon-btn {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.9em;
+            color: #94a3b8;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.9em;
+            display: none;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .post {
+                width: 100%;
+            }
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>E-WIN MEDIA Post Creator</header>
+
+    <div class="container">
+        <div id="post" class="post" role="region" aria-label="Post preview">
+            <div class="profile">
+                <img id="profileImage" src="https://via.placeholder.com/50" alt="صورة الملف الشخصي">
+                <div>
+                    <div id="userName" class="name">
+                        اسم المستخدم
+                        <i id="verifiedBadge" class="fa-solid fa-check-circle verified-badge" aria-label="علامة التوثيق"></i>
+                    </div>
+                    <div id="userHandle" class="username">@username</div>
+                </div>
+            </div>
+            <div id="postText" class="post-text">هذا نص المنشور</div>
+            <img id="postImage" class="post-image" alt="صورة المنشور">
+            <footer>© E-WIN MEDIA 2025</footer>
+        </div>
+
+        <div class="controls" role="form" aria-label="Post controls">
+            <input type="file" id="profileUpload" accept="image/*" aria-label="تغيير الصورة الشخصية">
+            <div class="error-message" id="profileError"></div>
+
+            <input type="text" id="nameInput" placeholder="الاسم" maxlength="50" aria-label="الاسم">
+            <div class="error-message" id="nameError"></div>
+
+            <input type="text" id="handleInput" placeholder="اسم المستخدم" maxlength="30" aria-label="اسم المستخدم">
+            <div class="error-message" id="handleError"></div>
+
+            <textarea id="textInput" placeholder="النص" maxlength="280" aria-label="نص المنشور"></textarea>
+            <div class="error-message" id="textError"></div>
+
+            <input type="color" id="colorPicker" aria-label="لون النص">
+
+            <select id="fontSelect" aria-label="تغيير الخط">
+                <option value="'Cairo', Arial">Cairo</option>
+                <option value="Arial">Arial</option>
+                <option value="'Times New Roman'">Times New Roman</option>
+                <option value="'Amiri', serif">Amiri</option>
+            </select>
+
+            <button class="icon-btn" onclick="toggleBold()" aria-label="تفعيل النص العريض">
+                <i class="fa-solid fa-bold"></i>
+            </button>
+            <button class="icon-btn" onclick="toggleItalic()" aria-label="تفعيل النص المائل">
+                <i class="fa-solid fa-italic"></i>
+            </button>
+            <button class="icon-btn" onclick="toggleUnderline()" aria-label="تفعيل النص الذي تحته خط">
+                <i class="fa-solid fa-underline"></i>
+            </button>
+            <button class="icon-btn" onclick="toggleVerified()" aria-label="تفعيل/إلغاء علامة التوثيق">
+                <i class="fa-solid fa-check-circle"></i>
+            </button>
+
+            <input type="file" id="postUpload" accept="image/*" aria-label="رفع صورة للمنشور">
+            <div class="error-message" id="postImageError"></div>
+
+            <select id="bgSelect" aria-label="لون الخلفية">
+                <option value="dark">خلفية داكنة</option>
+                <option value="white">خلفية بيضاء</option>
+                <option value="lightgray">خلفية رمادية فاتحة</option>
+            </select>
+
+            <button class="icon-btn" onclick="downloadPost('png')" aria-label="حفظ كصورة PNG">
+                <i class="fa-solid fa-file-image"></i> PNG
+            </button>
+            <button class="icon-btn" onclick="downloadPost('jpeg')" aria-label="حفظ كصورة JPEG">
+                <i class="fa-solid fa-file-image"></i> JPEG
+            </button>
+            <button class="icon-btn" onclick="resetForm()" aria-label="إعادة تعيين النموذج">
+                <i class="fa-solid fa-rotate-right"></i> إعادة تعيين
+            </button>
+        </div>
+    </div>
+
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script>
+        const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+        const VALID_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
+
+        const elements = {
+            profileImage: document.getElementById('profileImage'),
+            userName: document.getElementById('userName'),
+            userHandle: document.getElementById('userHandle'),
+            postText: document.getElementById('postText'),
+            postImage: document.getElementById('postImage'),
+            profileUpload: document.getElementById('profileUpload'),
+            nameInput: document.getElementById('nameInput'),
+            handleInput: document.getElementById('handleInput'),
+            textInput: document.getElementById('textInput'),
+            colorPicker: document.getElementById('colorPicker'),
+            fontSelect: document.getElementById('fontSelect'),
+            postUpload: document.getElementById('postUpload'),
+            bgSelect: document.getElementById('bgSelect'),
+            post: document.getElementById('post'),
+            profileError: document.getElementById('profileError'),
+            nameError: document.getElementById('nameError'),
+            handleError: document.getElementById('handleError'),
+            textError: document.getElementById('textError'),
+            postImageError: document.getElementById('postImageError'),
+            verifiedBadge: document.getElementById('verifiedBadge')
+        };
+
+        function showError(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => element.style.display = 'none', 3000);
+        }
+
+        function validateImage(file, errorElement, callback) {
+            if (!file) return;
+            if (!VALID_IMAGE_TYPES.includes(file.type)) {
+                showError(errorElement, 'الرجاء اختيار صورة بصيغة JPEG, PNG أو GIF');
+                return;
+            }
+            if (file.size > MAX_FILE_SIZE) {
+                showError(errorElement, 'حجم الصورة يجب أن يكون أقل من 5 ميجابايت');
+                return;
+            }
+            callback(file);
+        }
+
+        function readImage(file, target) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                target.src = event.target.result;
+                if (target === elements.postImage) {
+                    target.style.display = 'block';
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        elements.profileUpload.addEventListener('change', (e) => {
+            validateImage(e.target.files[0], elements.profileError, (file) => {
+                readImage(file, elements.profileImage);
+            });
+        });
+
+        elements.nameInput.addEventListener('input', function() {
+            const value = this.value.trim();
+            if (value.length > 50) {
+                showError(elements.nameError, 'الاسم يجب أن يكون أقل من 50 حرفًا');
+                return;
+            }
+            elements.userName.childNodes[0].textContent = value || 'اسم المستخدم';
+        });
+
+        elements.handleInput.addEventListener('input', function() {
+            const value = this.value.trim().replace('@', '');
+            if (value.length > 30) {
+                showError(elements.handleError, 'اسم المستخدم يجب أن يكون أقل من 30 حرفًا');
+                return;
+            }
+            elements.userHandle.textContent = value ? `@${value}` : '@username';
+        });
+
+        elements.textInput.addEventListener('input', function() {
+            const value = this.value.trim();
+            if (value.length > 280) {
+                showError(elements.textError, 'النص يجب أن يكون أقل من 280 حرفًا');
+                return;
+            }
+            elements.postText.textContent = value || 'هذا نص المنشور';
+        });
+
+        elements.colorPicker.addEventListener('input', function() {
+            elements.postText.style.color = this.value;
+        });
+
+        elements.fontSelect.addEventListener('change', function() {
+            elements.postText.style.fontFamily = this.value;
+        });
+
+        elements.postUpload.addEventListener('change', (e) => {
+            validateImage(e.target.files[0], elements.postImageError, (file) => {
+                readImage(file, elements.postImage);
+            });
+        });
+
+        elements.bgSelect.addEventListener('change', function() {
+            const colors = {
+                dark: { bg: '#1e293b', text: 'white' },
+                white: { bg: 'white', text: 'black' },
+                lightgray: { bg: '#e5e7eb', text: 'black' }
+            };
+            const { bg, text } = colors[this.value];
+            elements.post.style.backgroundColor = bg;
+            elements.post.style.color = text;
+        });
+
+        function toggleStyle(property, value1, value2) {
+            const current = elements.postText.style[property];
+            elements.postText.style[property] = current === value1 ? value2 : value1;
+        }
+
+        function toggleBold() {
+            toggleStyle('fontWeight', 'bold', 'normal');
+        }
+
+        function toggleItalic() {
+            toggleStyle('fontStyle', 'italic', 'normal');
+        }
+
+        function toggleUnderline() {
+            toggleStyle('textDecoration', 'underline', 'none');
+        }
+
+        function toggleVerified() {
+            elements.verifiedBadge.classList.toggle('active');
+        }
+
+        function resetForm() {
+            elements.profileImage.src = 'https://via.placeholder.com/50';
+            elements.userName.childNodes[0].textContent = 'اسم المستخدم';
+            elements.userHandle.textContent = '@username';
+            elements.postText.textContent = 'هذا نص المنشور';
+            elements.postImage.style.display = 'none';
+            elements.postImage.src = '';
+            elements.post.style.backgroundColor = '#1e293b';
+            elements.post.style.color = 'white';
+            elements.postText.style.fontWeight = 'normal';
+            elements.postText.style.fontStyle = 'normal';
+            elements.postText.style.textDecoration = 'none';
+            elements.postText.style.color = 'white';
+            elements.postText.style.fontFamily = "'Cairo', Arial";
+            elements.nameInput.value = '';
+            elements.handleInput.value = '';
+            elements.textInput.value = '';
+            elements.colorPicker.value = '#ffffff';
+            elements.fontSelect.value = "'Cairo', Arial";
+            elements.bgSelect.value = 'dark';
+            elements.profileUpload.value = '';
+            elements.postUpload.value = '';
+            elements.verifiedBadge.classList.remove('active');
+        }
+
+        async function downloadPost(format) {
+            try {
+                const canvas = await html2canvas(elements.post, {
+                    backgroundColor: null,
+                    scale: 2 // Higher resolution
+                });
+                const link = document.createElement('a');
+                link.download = `post-${Date.now()}.${format}`;
+                link.href = canvas.toDataURL(`image/${format}`, 1.0);
+                link.click();
+            } catch (error) {
+                showError(document.createElement('div'), 'حدث خطأ أثناء تحميل الصورة');
+            }
+        }
+    </script>
+</body>
+</html>
